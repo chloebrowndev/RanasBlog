@@ -84,7 +84,7 @@ async function post(id){
   document.getElementById("like").onclick=async()=>{const l=liked(),has=l.includes(a.id);try{await api(`/articles/${a.id}/like`,{method:has?"DELETE":"POST"});setLiked(has?l.filter(x=>x!==a.id):[...l,a.id]);post(id)}catch(e){}};
   document.getElementById("send").onclick=async()=>{const name=document.getElementById("nm").value.trim(),text=document.getElementById("tx").value.trim();if(!name||!text)return;try{await api(`/articles/${a.id}/comments`,{method:"POST",body:JSON.stringify({name,text})});post(id)}catch(e){}};
 }
-function about(){app.innerHTML=`<section class="page"><div class="avatar">C</div><h1>About me</h1><p>Hi! I am Rana. I am a beginner developer from Lebanon.</p><p>I live in Lebanon with expressive behavior that will outlast my feelings with simple words.</p></section>`}
+function about(){app.innerHTML=`<section class="page"><div class="avatar">C</div><h1>About me</h1><p>Hi! I am Rana.<p>I live in Lebanon with expressive behavior that will outlast my feelings with simple words.</p></section>`}
 function contact(){app.innerHTML=`<section class="page"><h1>Contact</h1><p>I would love to hear from you.</p><div class="info"><div><small>Email</small><a href="mailto:chloebrown.dev@gmail.com">chloebrown.dev@gmail.com</a></div><div><small>WhatsApp</small><a href="https://wa.me/96179459186">+961 79 459 186</a></div><div><small>Location</small>Lebanon</div></div></section>`}
 function route(){const h=location.hash.slice(1)||"home";document.querySelectorAll(".links a").forEach(a=>a.classList.toggle("on",a.dataset.n===h));const m=h.match(/^post-(\d+)$/);if(m)post(m[1]);else if(h==="about")about();else if(h==="contact")contact();else home();window.scrollTo(0,0)}
 addEventListener("hashchange",route);route();
