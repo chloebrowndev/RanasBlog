@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Admin · Chloe’s Blog</title>
+<style>
+:root{--bg:#f7f7f5;--surface:#fff;--text:#1c1c1e;--muted:#6b6b70;--line:#e6e6e2;--accent:#3b5bdb;--danger:#e03131;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#121214;--surface:#1c1c1f;--text:#f2f2f3;--muted:#9a9aa2;--line:#2c2c30;--accent:#8aa2ff;--danger:#ff6b6b;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+.top{display:flex;justify-content:space-between;align-items:center;height:60px;border-bottom:1px solid var(--line)}
+.logo{font-weight:800;font-size:20px}.logo span{color:var(--accent)}
+.btn{background:var(--accent);color:#fff;border:0;padding:9px 16px;border-radius:999px;font:600 14px inherit;font-family:inherit;cursor:pointer}
+.btn.alt{background:var(--surface);color:var(--text);border:1px solid var(--line)}
+.btn.del{background:none;color:var(--danger);border:1px solid var(--line)}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px}
+.auth{max-width:380px;margin:70px auto}
+.auth h1{margin:0 0 4px;font-size:28px}.auth p{color:var(--muted);margin:0 0 18px}
+input,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit;margin-bottom:10px}
+label{font-size:13px;color:var(--muted);display:block;margin-bottom:3px}
+.link{background:none;border:0;color:var(--accent);cursor:pointer;font:inherit;padding:0;margin-top:12px}
+.err{color:var(--danger);font-size:14px;min-height:20px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:24px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.stat b{font-size:30px;display:block;line-height:1.1}.stat small{color:var(--muted)}
+.head{display:flex;justify-content:space-between;align-items:center;margin:20px 0 14px}.head h2{margin:0}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:560px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:15px}
+th{color:var(--muted);font-weight:600;font-size:13px}
+.th{width:54px;height:40px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#9775fa) center/cover}
+.row{display:flex;gap:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.hide{display:none}
+.empty{color:var(--muted);text-align:center;padding:24px}
+.cmt{padding:10px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.cmt small{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><div class="logo">Chloe<span>.</span>admin</div><div id="who"></div></div>
+
+<section id="auth" class="auth box">
+<h1 id="at">Login</h1><p id="as">Sign in to manage your articles.</p>
+<label>Username</label><input id="u" autocomplete="username">
+<label>Password</label><input id="p" type="password" autocomplete="current-password">
+<div class="err" id="e"></div>
+<button class="btn" id="go" style="width:100%">Login</button>
+<button class="link hide" id="sw">No account? Register</button>
+</section>
+
+<section id="dash" class="hide">
+<div class="stats"><div class="stat"><b id="s1">0</b><small>Articles</small></div><div class="stat"><b id="s2">0</b><small>Likes</small></div><div class="stat"><b id="s3">0</b><small>Comments</small></div></div>
+<div class="box hide" id="fm" style="margin-bottom:24px">
+<h2 id="ft" style="margin-top:0">New article</h2>
+<label>Title</label><input id="t" maxlength="200">
+<div class="two"><div><label>Tag (optional)</label><input id="tg" maxlength="40"></div><div><label>Published date</label><input id="d" type="date"></div></div>
+<label>Content (press Enter for a new paragraph)</label><textarea id="c" rows="7"></textarea>
+<label>Image (under 1.5 MB)</label><input id="im" type="file" accept="image/*">
+<div class="err" id="fe"></div>
+<div class="row"><button class="btn" id="save">Save</button><button class="btn alt" id="cancel">Cancel</button></div>
+</div>
+<div class="head"><h2>Articles</h2><button class="btn" id="add">+ Add article</button></div>
+<div class="box tw" style="padding:6px 14px"><table><thead><tr><th></th><th>Title</th><th>Date</th><th>Likes</th><th>Comments</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="head"><h2>Latest comments</h2></div>
+<div class="box" id="cms" style="padding:6px 18px"></div>
+</section>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=t=>String(t??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+let token=null,me=null;
+try{token=localStorage.getItem("blog_token");me=localStorage.getItem("blog_user")}catch(e){}
+let mode="login",editId=null,img="",posts=[],canReg=false;
+
+async function api(p,o={}){
+  const r=await fetch("/api"+p,{...o,headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{}),...(o.headers||{})}});
+  const d=await r.json().catch(()=>({}));
+  if(r.status===401&&token&&p!=="/login"){logout();throw new Error("Session ended. Please login.")}
+  if(!r.ok)throw new Error(d.error||"Something went wrong");
+  return d;
+}
+function logout(){token=me=null;try{localStorage.removeItem("blog_token");localStorage.removeItem("blog_user")}catch(e){}view()}
+async function view(){
+  const on=!!token;
+  $("auth").classList.toggle("hide",on);$("dash").classList.toggle("hide",!on);
+  $("who").innerHTML=on?`<span style="color:var(--muted);margin-right:10px">${esc(me)}</span><button class="btn alt" id="out">Logout</button>`:"";
+  if(on){$("out").onclick=logout;load()}
+  else{try{canReg=(await api("/status")).canRegister}catch(e){}$("sw").classList.toggle("hide",!canReg);if(canReg&&mode==="login")setMode("register")}
+}
+function setMode(m){mode=m;$("at").textContent=m==="login"?"Login":"Create admin account";$("as").textContent=m==="login"?"Sign in to manage your articles.":"First time here. Create your admin account.";$("go").textContent=m==="login"?"Login":"Create account";$("sw").textContent=m==="login"?"No account? Register":"Have an account? Login";$("e").textContent=""}
+$("sw").onclick=()=>setMode(mode==="login"?"register":"login");
+$("go").onclick=async()=>{
+  $("e").textContent="";
+  try{const d=await api("/"+mode,{method:"POST",body:JSON.stringify({username:$("u").value,password:$("p").value})});
+    token=d.token;me=d.username;try{localStorage.setItem("blog_token",token);localStorage.setItem("blog_user",me)}catch(e){}$("p").value="";view()}
+  catch(e){$("e").textContent=e.message}
+};
+async function load(){
+  try{posts=await api("/articles");const cm=await api("/admin/comments");render(cm)}catch(e){}
+}
+function render(cm){
+  $("s1").textContent=posts.length;$("s2").textContent=posts.reduce((a,p)=>a+p.likes,0);$("s3").textContent=posts.reduce((a,p)=>a+p.comment_count,0);
+  $("rows").innerHTML=posts.length?posts.map(p=>`<tr><td><div class="th" style="${p.image?`background-image:url('${p.image}')`:""}"></div></td><td>${esc(p.title)}</td><td>${esc(p.published)}</td><td>${p.likes}</td><td>${p.comment_count}</td><td><div class="row"><button class="btn alt" data-e="${p.id}">Edit</button><button class="btn del" data-d="${p.id}">Delete</button></div></td></tr>`).join(""):`<tr><td colspan="6" class="empty">No articles yet. Add your first one.</td></tr>`;
+  document.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>openForm(+b.dataset.e));
+  document.querySelectorAll("[data-d]").forEach(b=>b.onclick=async()=>{if(b.dataset.c){await api("/articles/"+b.dataset.d,{method:"DELETE"});load()}else{b.dataset.c=1;b.textContent="Sure?";setTimeout(()=>{b.dataset.c="";b.textContent="Delete"},2500)}});
+  $("cms").innerHTML=cm.length?cm.map(c=>`<div class="cmt"><div><b>${esc(c.name)}</b> <small>on ${esc(c.title)}</small><div>${esc(c.text)}</div></div><button class="btn del" data-c="${c.id}">Remove</button></div>`).join(""):`<p class="empty">No comments yet.</p>`;
+  document.querySelectorAll("[data-c]").forEach(b=>b.onclick=async()=>{await api("/comments/"+b.dataset.c,{method:"DELETE"});load()});
+}
+function openForm(id){
+  editId=id||null;const p=posts.find(x=>x.id===id)||{};
+  $("ft").textContent=id?"Edit article":"New article";
+  $("t").value=p.title||"";$("tg").value=p.tag||"";$("c").value=p.content||"";
+  $("d").value=p.published||new Date().toISOString().slice(0,10);$("im").value="";img=p.image||"";$("fe").textContent="";
+  $("fm").classList.remove("hide");$("t").focus();
+}
+$("add").onclick=()=>openForm();
+$("cancel").onclick=()=>$("fm").classList.add("hide");
+$("im").onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>1.5*1024*1024){$("fe").textContent="Image is too big (max 1.5 MB).";e.target.value="";return}$("fe").textContent="";const r=new FileReader();r.onload=()=>{img=r.result};r.readAsDataURL(f)};
+$("save").onclick=async()=>{
+  const body=JSON.stringify({title:$("t").value,tag:$("tg").value,content:$("c").value,published:$("d").value,image:img});
+  try{await api(editId?"/articles/"+editId:"/articles",{method:editId?"PUT":"POST",body});$("fm").classList.add("hide");load()}
+  catch(e){$("fe").textContent=e.message}
+};
+view();
+</script>
+</body>
+</html>

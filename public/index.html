@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chloe’s Blog</title>
+<style>
+:root{--bg:#f7f7f5;--surface:#fff;--text:#1c1c1e;--muted:#6b6b70;--line:#e6e6e2;--accent:#3b5bdb;--accent-2:#f08c00;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121214;--surface:#1c1c1f;--text:#f2f2f3;--muted:#9a9aa2;--line:#2c2c30;--accent:#8aa2ff;--accent-2:#ffb84d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121214;--surface:#1c1c1f;--text:#f2f2f3;--muted:#9a9aa2;--line:#2c2c30;--accent:#8aa2ff;--accent-2:#ffb84d;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-top:env(safe-area-inset-top,0px)}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);z-index:5}
+nav{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{font-weight:800;font-size:20px;letter-spacing:-.02em}.logo span{color:var(--accent)}
+.links{display:flex;gap:6px;align-items:center}
+.links a,.links button{padding:6px 12px;border-radius:999px;font-size:15px;color:var(--muted);background:none;border:0;cursor:pointer;font-family:inherit}
+.links a.on,.links a:hover,.links button:hover{color:var(--text);background:var(--surface)}
+.hero{padding:56px 0 28px}
+.hero h1{font-size:clamp(32px,6vw,52px);line-height:1.1;letter-spacing:-.03em;margin:0 0 12px}
+.hero p{color:var(--muted);max-width:520px;margin:0;font-size:18px}
+.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));padding:20px 0 60px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:transform .2s,box-shadow .2s;display:block}
+.card:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(0,0,0,.1)}
+.cover{height:150px;background-size:cover;background-position:center}
+.c0{background-color:#3b5bdb;background-image:linear-gradient(135deg,#3b5bdb,#9775fa)}.c1{background-image:linear-gradient(135deg,#f08c00,#fa5252)}.c2{background-image:linear-gradient(135deg,#12b886,#228be6)}.c3{background-image:linear-gradient(135deg,#e64980,#7048e8)}
+.body{padding:18px}
+.tag{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.card h3{margin:6px 0 8px;font-size:19px;line-height:1.3}
+.meta{font-size:13px;color:var(--muted)}
+.card p{margin:0 0 12px;color:var(--muted);font-size:15px}
+article{max-width:680px;margin:0 auto;padding:40px 0 60px}
+article h1{font-size:clamp(28px,5vw,42px);line-height:1.15;letter-spacing:-.02em;margin:8px 0 12px}
+article .cover{border-radius:16px;height:260px;margin:24px 0}
+article p{font-size:17px}
+.back{color:var(--muted);font-size:14px}
+.actions{display:flex;gap:10px;margin:28px 0;align-items:center}
+.btn{background:var(--accent);color:#fff;border:0;padding:10px 18px;border-radius:999px;font:600 15px inherit;font-family:inherit;cursor:pointer}
+.btn.alt{background:var(--surface);color:var(--text);border:1px solid var(--line)}
+.btn.alt.liked{border-color:var(--accent-2);color:var(--accent-2)}
+.cm{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+input,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;margin-bottom:8px}
+.page{max-width:620px;margin:0 auto;padding:48px 0 70px}
+.page h1{font-size:36px;letter-spacing:-.02em;margin:0 0 16px}
+.avatar{width:110px;height:110px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:grid;place-items:center;font-size:44px;font-weight:800;color:#fff;margin-bottom:20px}
+.info{display:grid;gap:12px;margin-top:20px}
+.info div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.info small{color:var(--muted);display:block}
+.empty{color:var(--muted);padding:40px 0}
+footer{border-top:1px solid var(--line);padding:24px 0;text-align:center;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><nav>
+<a class="logo" href="#home">Chloe<span>.</span>blog</a>
+<div class="links"><a href="#home" data-n="home">Home</a><a href="#about" data-n="about">About</a><a href="#contact" data-n="contact">Contact</a><button id="theme" aria-label="Toggle theme">◐</button></div>
+</nav></div></header>
+<main class="wrap" id="app"></main>
+<footer>© 2026 Chloe’s Blog · Lebanon</footer>
+<script>
+const app=document.getElementById("app");
+const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const api=async(p,o={})=>{const r=await fetch("/api"+p,{headers:{"Content-Type":"application/json"},...o});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Error");return d};
+const liked=()=>{try{return JSON.parse(localStorage.getItem("liked")||"[]")}catch(e){return[]}};
+const setLiked=l=>{try{localStorage.setItem("liked",JSON.stringify(l))}catch(e){}};
+const cover=a=>a.image?`<div class="cover" style="background-image:url('${a.image}')"></div>`:`<div class="cover c${a.id%4}"></div>`;
+const paras=t=>String(t||"").split(/\n+/).filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join("");
+
+async function home(){
+  app.innerHTML=`<section class="hero"><h1>Stories, tips and small projects.</h1><p>A personal blog about learning to build for the web, one step at a time.</p></section><div class="grid" id="g"></div>`;
+  try{const list=await api("/articles");
+    document.getElementById("g").innerHTML=list.length?list.map(a=>`<a class="card" href="#post-${a.id}">${cover(a)}<div class="body">${a.tag?`<span class="tag">${esc(a.tag)}</span>`:""}<h3>${esc(a.title)}</h3><p>${esc((a.content||"").slice(0,90))}${(a.content||"").length>90?"…":""}</p><span class="meta">${esc(a.published)} · ♥ ${a.likes} · ${a.comment_count} comments</span></div></a>`).join(""):`<p class="empty">No articles yet. Come back soon!</p>`;
+  }catch(e){document.getElementById("g").innerHTML=`<p class="empty">Could not load articles.</p>`}
+}
+async function post(id){
+  let a;try{a=await api("/articles/"+id)}catch(e){app.innerHTML=`<p class="empty">Article not found. <a href="#home" style="color:var(--accent)">Back home</a></p>`;return}
+  const isLiked=liked().includes(a.id);
+  app.innerHTML=`<article><a class="back" href="#home">← All posts</a>${a.tag?`<div style="margin-top:16px"><span class="tag">${esc(a.tag)}</span></div>`:""}<h1>${esc(a.title)}</h1><span class="meta">${esc(a.published)}</span>${cover(a)}${paras(a.content)}
+  <div class="actions"><button class="btn alt ${isLiked?"liked":""}" id="like">♥ ${a.likes}</button><span class="meta">${a.comments.length} comments</span></div>
+  <h3>Leave a comment</h3><input id="nm" placeholder="Your name" maxlength="40"><textarea id="tx" rows="3" placeholder="Write a comment…" maxlength="500"></textarea><button class="btn" id="send">Post comment</button>
+  <div>${a.comments.map(c=>`<div class="cm"><b>${esc(c.name)}</b><div>${esc(c.text)}</div></div>`).join("")}</div></article>`;
+  document.getElementById("like").onclick=async()=>{const l=liked(),has=l.includes(a.id);try{await api(`/articles/${a.id}/like`,{method:has?"DELETE":"POST"});setLiked(has?l.filter(x=>x!==a.id):[...l,a.id]);post(id)}catch(e){}};
+  document.getElementById("send").onclick=async()=>{const name=document.getElementById("nm").value.trim(),text=document.getElementById("tx").value.trim();if(!name||!text)return;try{await api(`/articles/${a.id}/comments`,{method:"POST",body:JSON.stringify({name,text})});post(id)}catch(e){}};
+}
+function about(){app.innerHTML=`<section class="page"><div class="avatar">C</div><h1>About me</h1><p>Hi! I am Chloe. I am a beginner developer from Lebanon.</p><p>I am learning to make websites with HTML, CSS and JavaScript. I write this blog to share what I learn in simple words.</p></section>`}
+function contact(){app.innerHTML=`<section class="page"><h1>Contact</h1><p>I would love to hear from you.</p><div class="info"><div><small>Email</small><a href="mailto:chloebrown.dev@gmail.com">chloebrown.dev@gmail.com</a></div><div><small>WhatsApp</small><a href="https://wa.me/96179459186">+961 79 459 186</a></div><div><small>Location</small>Lebanon</div></div></section>`}
+function route(){const h=location.hash.slice(1)||"home";document.querySelectorAll(".links a").forEach(a=>a.classList.toggle("on",a.dataset.n===h));const m=h.match(/^post-(\d+)$/);if(m)post(m[1]);else if(h==="about")about();else if(h==="contact")contact();else home();window.scrollTo(0,0)}
+addEventListener("hashchange",route);route();
+document.getElementById("theme").onclick=()=>{const r=document.documentElement,d=getComputedStyle(r).colorScheme==="dark";r.setAttribute("data-theme",d?"light":"dark")};
+</script>
+</body>
+</html>
